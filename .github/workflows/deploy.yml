@@ -24,4 +24,4 @@ jobs:
 
       - name: Upload scripts to S3
         run: |
-          aws s3 sync s3://nage-hospital-project/hospital-de-code/glue-job/
+          aws s3 sync src/ s3://nage-hospital-project/hospital-de-code/glue-job/
