@@ -7,6 +7,8 @@ from awsglue.job import Job
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
+from datetime import datetime
+from zoneinfo import zoneInfo
 
 import boto3
 import io
@@ -44,10 +46,6 @@ SERVICE_ACCOUNT_FILE = "/tmp/google-cred.json"
 # Bronze Landing Location
 BRONZE_BUCKET = "nage-hospital-project"
 
-BRONZE_KEY = (
-    "raw/PBJ_Daily_Nurse_Staffing/"
-    "PBJ_Daily_Nurse_Staffing_Q2_2024.csv"
-)
 
 # =====================================================
 # DOWNLOAD GOOGLE CREDENTIAL JSON
@@ -91,55 +89,67 @@ results = drive_service.files().list(
 
 files = results.get("files", [])
 
-target_file = None
+# target_file = None
 
 for file in files:
 
-    print(f"Found: {file['name']}")
+    file_name = file["name"]
 
-    if file["name"] == TARGET_FILE:
-        target_file = file
+    if not file_name.lower().endswith(".csv"):
+        continue
 
-if target_file is None:
-    raise Exception(f"{TARGET_FILE} not found in Google Drive folder")
+    print(f"Found & Processing: {file_name}")
 
-print(f"Downloading {target_file['name']}")
+    local_file = f"/tmp/{file_name}"
+
+    request = drive_service.files().get_media(
+        fileId=file["id"]
+    )
+    print(f"Downloading {file_name}")
+
 
 # =====================================================
 # DOWNLOAD FILE FROM GOOGLE DRIVE
 # =====================================================
 
-request = drive_service.files().get_media(
-    fileId=target_file["id"]
-)
+    with io.FileIO(LOCAL_FILE, "wb") as fh:
 
-with io.FileIO(LOCAL_FILE, "wb") as fh:
+        downloader = MediaIoBaseDownload(
+            fh,
+            request
+        )
 
-    downloader = MediaIoBaseDownload(
-        fh,
-        request
-    )
+        done = False
 
-    done = False
+        while not done:
+            status, done = downloader.next_chunk()
 
-    while not done:
-        status, done = downloader.next_chunk()
-
-print("Download Complete")
+# print("Download Complete")
 
 # =====================================================
 # COPY RAW FILE TO BRONZE S3
 # =====================================================
 
-s3.upload_file(
-    LOCAL_FILE,
-    BRONZE_BUCKET,
-    BRONZE_KEY
-)
+    # Ingested_type
+    load_ts = datetime.now(
+        zoneInfo("America/Los_Angeles")
+        ).strptime("%Y-%m-%d_%H-%M-%S")
 
-print(
-    f"Uploaded to s3://{BRONZE_BUCKET}/{BRONZE_KEY}"
-)
+    BRONZE_KEY = (
+        "raw/PBJ_Daily_Nurse_Staffing/"
+        f"ingested_ts{load_ts}/"
+        f"{file_name}"
+    )
+
+    s3.upload_file(
+        LOCAL_FILE,
+        BRONZE_BUCKET,
+        BRONZE_KEY
+    )
+
+    print(
+        f"Uploaded to s3://{BRONZE_BUCKET}/{BRONZE_KEY}"
+    )
 
 # =====================================================
 # ANALYZE USING SPARK
