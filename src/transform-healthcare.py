@@ -18,7 +18,8 @@ spark = SparkSession.builder \
     .config("spark.sql.catalog.glue_catalog", "org.apache.iceberg.spark.SparkCatalog") \
     .config("spark.sql.catalog.glue_catalog.catalog-impl", "org.apache.iceberg.aws.glue.GlueCatalog") \
     .config("spark.sql.catalog.glue_catalog.warehouse", "s3://your-bucket-name/iceberg-warehouse/") \
-    .config("spark.sql.
+    .config("spark.sql.catalog.glue_catalog.io-impl", "org.apache.iceberg.aws.s3.S3FileIO") \
+    .getOrCreate()
 
 sc = SparkContext()
 glueContext = GlueContext(sc)
