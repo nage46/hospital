@@ -83,7 +83,7 @@ if not table_exists:
             "glue_catalog.healthcare_silver.pbj_state_avg"
         )
         .using("iceberg")
-        .create()
+        .createOrReplace()
     )
 
     print("Iceberg table created")
