@@ -18,7 +18,7 @@ job.init(args['JOB_NAME'], args)
 
 
 # =====================================================
-# CONFIG
+# CONFIG Test
 # =====================================================
 
 TABLE_NAME = "glue_catalog.healthcare_silver.pbj_daily_staffing"
