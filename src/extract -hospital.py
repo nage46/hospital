@@ -8,7 +8,6 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
 from datetime import datetime
-from zoneinfo import zoneInfo
 
 import boto3
 import io
@@ -132,8 +131,7 @@ for file in files:
 
     # Ingested_type
     load_ts = datetime.now(
-        zoneInfo("America/Los_Angeles")
-        ).strptime("%Y-%m-%d_%H-%M-%S")
+        ).strftime("%Y-%m-%d_%H-%M-%S")
 
     BRONZE_KEY = (
         "raw/PBJ_Daily_Nurse_Staffing/"
