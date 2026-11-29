@@ -21,9 +21,9 @@ spark = (SparkSession.builder
     .getOrCreate()
 )
 
-sc = SparkContext()
-glueContext = GlueContext(sc)
-spark = glueContext.spark_session
+# sc = SparkContext()
+glueContext = GlueContext(spark.sparkContext)
+# spark = glueContext.spark_session
 job = Job(glueContext)
 job.init(args['JOB_NAME'], args)
 
