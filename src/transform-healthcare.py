@@ -58,7 +58,7 @@ if not table_exists:
 
     raw_path = (
         "s3://nage-hospital-project/raw/"
-        "PBJ_Daily_Nurse_Staffing/*/*/"
+        "PBJ_Daily_Nurse_Staffing/*/*.csv"
     )
 
     # Read CSV
