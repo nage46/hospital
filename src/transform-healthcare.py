@@ -155,76 +155,76 @@ for f in folders:
 # -------------------------------------------------
 # Exit if No New Files
 # -------------------------------------------------
-if len(folders) == 0:
-
-    print("No new files found")
-
-else:
-
-    # ---------------------------------------------
-    # Read New Files Only
-    # ---------------------------------------------
-
-    df_new = (
-        spark.read
-        .option("header", True)
-        .option("inferSchema", True)
-        .csv(folders)
-    )
-
-    # -------------------------------------------
-    # Stage Data
-    # -------------------------------------------
-
-    df_new.createOrReplaceTempView(
-        "stg_pbj"
-    )
-
-    # ---------------------------------------------
-    # SCD1 Merge
-    # ---------------------------------------------
-
-    spark.sql("""
-    MERGE INTO
-    glue_catalog.hospital_silver.pbj_daily_staffing t
-
-    USING stg_pbj s
-
-    ON
-        t.PROVNUM = s.PROVNUM
-    AND
-        t.WorkDate = s.WorkDate
-
-    WHEN MATCHED THEN
-        UPDATE SET *
-
-    WHEN NOT MATCHED THEN
-        INSERT *
-    """)
-
-    print("Merge Complete")
-
-    # ---------------------------------------------
-    # Update Watermark
-    # ---------------------------------------------
-
-    newest_folder = max(
-        [
-            x.split("ingested_ts=")[1]
-             .split("/")[0]
-            for x in folders
-        ]
-    )
-
-    s3.put_object(
-        Bucket=BUCKET,
-        Key=CONTROL_KEY,
-        Body=newest_folder
-    )
-
-    print(
-        f"Updated Watermark : {newest_folder}"
-    )
-
-
+    if len(folders) == 0:
+    
+        print("No new files found")
+    
+    else:
+    
+        # ---------------------------------------------
+        # Read New Files Only
+        # ---------------------------------------------
+    
+        df_new = (
+            spark.read
+            .option("header", True)
+            .option("inferSchema", True)
+            .csv(folders)
+        )
+    
+        # -------------------------------------------
+        # Stage Data
+        # -------------------------------------------
+    
+        df_new.createOrReplaceTempView(
+            "stg_pbj"
+        )
+    
+        # ---------------------------------------------
+        # SCD1 Merge
+        # ---------------------------------------------
+    
+        spark.sql("""
+        MERGE INTO
+        glue_catalog.hospital_silver.pbj_daily_staffing t
+    
+        USING stg_pbj s
+    
+        ON
+            t.PROVNUM = s.PROVNUM
+        AND
+            t.WorkDate = s.WorkDate
+    
+        WHEN MATCHED THEN
+            UPDATE SET *
+    
+        WHEN NOT MATCHED THEN
+            INSERT *
+        """)
+    
+        print("Merge Complete")
+    
+        # ---------------------------------------------
+        # Update Watermark
+        # ---------------------------------------------
+    
+        newest_folder = max(
+            [
+                x.split("ingested_ts=")[1]
+                 .split("/")[0]
+                for x in folders
+            ]
+        )
+    
+        s3.put_object(
+            Bucket=BUCKET,
+            Key=CONTROL_KEY,
+            Body=newest_folder
+        )
+    
+        print(
+            f"Updated Watermark : {newest_folder}"
+        )
+    
+    
 job.commit()
