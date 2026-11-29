@@ -10,16 +10,15 @@ from pyspark.sql.functions import *
 ## @params: [JOB_NAME]
 args = getResolvedOptions(sys.argv, ['JOB_NAME'])
 
-spark = SparkSession.builder \
-    .appName("Iceberg-Glue-Integration") \
-    # Enable Iceberg SQL extensions
-    .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions") \
-    # Create and configure the Glue Iceberg catalog
-    .config("spark.sql.catalog.glue_catalog", "org.apache.iceberg.spark.SparkCatalog") \
-    .config("spark.sql.catalog.glue_catalog.catalog-impl", "org.apache.iceberg.aws.glue.GlueCatalog") \
-    .config("spark.sql.catalog.glue_catalog.warehouse", "s3://your-bucket-name/iceberg-warehouse/") \
-    .config("spark.sql.catalog.glue_catalog.io-impl", "org.apache.iceberg.aws.s3.S3FileIO") \
+spark = (SparkSession.builder
+    .appName("Iceberg-Glue-Integration")
+    .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
+    .config("spark.sql.catalog.glue_catalog", "org.apache.iceberg.spark.SparkCatalog")
+    .config("spark.sql.catalog.glue_catalog.catalog-impl", "org.apache.iceberg.aws.glue.GlueCatalog")
+    .config("spark.sql.catalog.glue_catalog.warehouse", "s3://your-bucket-name/iceberg-warehouse/")
+    .config("spark.sql.catalog.glue_catalog.io-impl", "org.apache.iceberg.aws.s3.S3FileIO")
     .getOrCreate()
+)
 
 sc = SparkContext()
 glueContext = GlueContext(sc)
