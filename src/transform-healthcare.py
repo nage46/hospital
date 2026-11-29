@@ -74,7 +74,8 @@ if not table_exists:
 
     # Create database
     spark.sql("""
-    CREATE DATABASE IF NOT EXISTS healthcare_silver
+    CREATE DATABASE IF NOT EXISTS glue_catalog.healthcare_silver
+    LOCATION 's3://nage-hospital-project/silver/healthcare_silver.db/'
     """)
 
 # Write Iceberg table
@@ -83,6 +84,7 @@ if not table_exists:
             "glue_catalog.healthcare_silver.pbj_state_avg"
         )
         .using("iceberg")
+        .tableProperty("location", "s3://nage-hospital-project/silver/healthcare_silver.db/pbj_state_avg")
         .createOrReplace()
     )
 
